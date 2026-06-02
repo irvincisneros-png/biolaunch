@@ -1,0 +1,1015 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BioLaunch — Prosthetic Arm Engineering Studio</title>
+  <meta name="description" content="An interactive STEM engineering studio for designing and testing virtual prosthetic launching arms. Built for Year 6 gifted education.">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+
+  <!-- ====================================================================
+       INLINE SVG ICON SPRITE + SHARED ARENA DEFS (no external assets)
+       ==================================================================== -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <defs>
+      <!-- Arena shared gradients & grid -->
+      <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#eaf2ff"/>
+        <stop offset="100%" stop-color="#dbe7fb"/>
+      </linearGradient>
+      <linearGradient id="groundGrad" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0%" stop-color="#d3deef"/>
+        <stop offset="100%" stop-color="#c2d2ea"/>
+      </linearGradient>
+      <radialGradient id="ballGrad" cx="35%" cy="30%" r="75%">
+        <stop offset="0%" stop-color="#ffd9b0"/>
+        <stop offset="60%" stop-color="#f97316"/>
+        <stop offset="100%" stop-color="#ea580c"/>
+      </radialGradient>
+      <linearGradient id="armGrad" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#ffffff" stop-opacity="0.5"/>
+        <stop offset="100%" stop-color="#000000" stop-opacity="0.12"/>
+      </linearGradient>
+      <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+        <path d="M 40 0 L 0 0 0 40" fill="none" stroke="rgba(37,99,235,0.07)" stroke-width="1"/>
+      </pattern>
+
+      <!-- ===== Icon symbols (stroke style, 24x24) ===== -->
+      <symbol id="ic-arm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="5" cy="18" r="2.4"/><path d="M5 18 L13 12"/><path d="M13 12 L20 7"/><circle cx="20" cy="6" r="2.2"/>
+      </symbol>
+      <symbol id="ic-microscope" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M6 18h8"/><path d="M3 22h18"/><path d="M14 22a7 7 0 1 0 0-14h-1"/><path d="M9 14h2"/><path d="M9 12a2 2 0 0 1-2-2V6h4v4a2 2 0 0 1-2 2Z"/><path d="M12 6h-2"/>
+      </symbol>
+      <symbol id="ic-trophy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/>
+      </symbol>
+      <symbol id="ic-rocket" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"/><path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/>
+      </symbol>
+      <symbol id="ic-gear" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+      </symbol>
+      <symbol id="ic-muscle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 11c2 0 3-1 4-2s2-3 5-3 5 2 5 5-1 6-5 6c-2 0-3-1-4-1s-2 1-4 1-3-1-3-3 0-3 1-3z"/><path d="M7 9c1 1 2 2 4 2"/>
+      </symbol>
+      <symbol id="ic-frame" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M9 21V9"/>
+      </symbol>
+      <symbol id="ic-medal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M7.21 15 2.66 7.14a2 2 0 0 1 .13-2.2L4.4 2.8A2 2 0 0 1 6 2h12a2 2 0 0 1 1.6.8l1.6 2.14a2 2 0 0 1 .14 2.2L16.79 15"/><path d="M11 12 5.12 2.2"/><path d="m13 12 5.88-9.8"/><path d="M8 7h8"/><circle cx="12" cy="17" r="5"/><path d="M12 18v-2h-.5"/>
+      </symbol>
+      <symbol id="ic-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>
+      </symbol>
+      <symbol id="ic-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
+      </symbol>
+      <symbol id="ic-edit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/>
+      </symbol>
+      <symbol id="ic-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/>
+      </symbol>
+      <symbol id="ic-save" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8"/><path d="M7 3v5h8"/>
+      </symbol>
+      <symbol id="ic-ruler" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.41 2.41 0 0 1 0-3.4l2.6-2.6a2.41 2.41 0 0 1 3.4 0Z"/><path d="m14.5 12.5 2-2"/><path d="m11.5 9.5 2-2"/><path d="m8.5 6.5 2-2"/><path d="m17.5 15.5 2-2"/>
+      </symbol>
+      <symbol id="ic-monitor" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/>
+      </symbol>
+      <symbol id="ic-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+      </symbol>
+      <symbol id="ic-brain" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M9.5 2A2.5 2.5 0 0 1 12 4.5v15a2.5 2.5 0 0 1-4.96.44 2.5 2.5 0 0 1-2.96-3.08 3 3 0 0 1-.34-5.58 2.5 2.5 0 0 1 1.32-4.24 2.5 2.5 0 0 1 1.98-3A2.5 2.5 0 0 1 9.5 2Z"/><path d="M14.5 2A2.5 2.5 0 0 0 12 4.5v15a2.5 2.5 0 0 0 4.96.44 2.5 2.5 0 0 0 2.96-3.08 3 3 0 0 0 .34-5.58 2.5 2.5 0 0 0-1.32-4.24 2.5 2.5 0 0 0-1.98-3A2.5 2.5 0 0 0 14.5 2Z"/>
+      </symbol>
+      <symbol id="ic-bone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M17 10c.7-.7 1.69 0 2.5 0a2.5 2.5 0 1 0 0-5 .5.5 0 0 1-.5-.5 2.5 2.5 0 1 0-5 0c0 .81.7 1.8 0 2.5l-7 7c-.7.7-1.69 0-2.5 0a2.5 2.5 0 0 0 0 5c.28 0 .5.22.5.5a2.5 2.5 0 1 0 5 0c0-.81-.7-1.8 0-2.5Z"/>
+      </symbol>
+      <symbol id="ic-key" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/>
+      </symbol>
+      <symbol id="ic-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M20 6 9 17l-5-5"/>
+      </symbol>
+      <symbol id="ic-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M18 6 6 18"/><path d="m6 6 12 12"/>
+      </symbol>
+      <symbol id="ic-target" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>
+      </symbol>
+      <symbol id="ic-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/>
+      </symbol>
+      <symbol id="ic-zap" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/>
+      </symbol>
+      <symbol id="ic-print" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/>
+      </symbol>
+      <symbol id="ic-textsize" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 7V5h11v2"/><path d="M8.5 5v14"/><path d="M6.5 19h4"/><path d="M15 13v-1h6v1"/><path d="M18 12v7"/><path d="M16.5 19h3"/>
+      </symbol>
+      <symbol id="ic-font" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 20 9 4l5 16"/><path d="M6 14h6"/><path d="M16 20l3-9 3 9"/><path d="M17.2 17h3.6"/>
+      </symbol>
+      <symbol id="ic-spacing" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 5h18"/><path d="M3 12h18"/><path d="M3 19h18"/>
+      </symbol>
+      <symbol id="ic-contrast" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="10"/><path d="M12 2a10 10 0 0 0 0 20Z" fill="currentColor"/>
+      </symbol>
+      <symbol id="ic-undo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/>
+      </symbol>
+      <symbol id="ic-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+      </symbol>
+      <symbol id="ic-eraser" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="m7 21-4.3-4.3a1 1 0 0 1 0-1.4L13 5"/><path d="M22 21H7"/><path d="m5 11 9 9"/>
+      </symbol>
+      <symbol id="ic-flask" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M9 3h6"/><path d="M10 3v6.5L4.8 18a2 2 0 0 0 1.7 3h11a2 2 0 0 0 1.7-3L14 9.5V3"/><path d="M7.3 14h9.4"/>
+      </symbol>
+      <symbol id="ic-camera" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3"/>
+      </symbol>
+      <symbol id="ic-sparkles" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 3l1.9 4.6L18.5 9.5 13.9 11.4 12 16l-1.9-4.6L5.5 9.5l4.6-1.9z"/><path d="M19 14l.8 1.9 1.9.8-1.9.8-.8 1.9-.8-1.9-1.9-.8 1.9-.8z"/>
+      </symbol>
+    </defs>
+  </svg>
+
+
+  <div class="app-container">
+
+    <!-- ================= HEADER & NAVIGATION ================= -->
+    <header>
+      <div class="header-content">
+
+        <div class="logo-container">
+          <span class="logo-mark" aria-hidden="true"><svg><use href="#ic-arm"/></svg></span>
+          <div>
+            <h1 class="text-lg leading-none font-black">BioLaunch <span class="logo-badge">STUDIO</span></h1>
+            <span class="text-[10px] text-slate-400 font-semibold tracking-wide block mt-0.5">PROSTHETIC ARM ENGINEERING</span>
+          </div>
+        </div>
+
+        <nav role="navigation" aria-label="Main Navigation">
+          <button id="nav-home-btn" class="nav-link text-teal-400" type="button">Home</button>
+          <button id="nav-lab-btn" class="nav-link text-slate-300" type="button"><svg aria-hidden="true"><use href="#ic-microscope"/></svg> Design Lab</button>
+          <button id="nav-challenge-btn" class="nav-link text-slate-300" type="button"><svg aria-hidden="true"><use href="#ic-trophy"/></svg> Challenge</button>
+          <button id="nav-sandbox-btn" class="nav-link text-slate-300" type="button"><svg aria-hidden="true"><use href="#ic-flask"/></svg> 3D Sandbox</button>
+        </nav>
+
+        <div class="header-actions">
+
+          <!-- UDL ACCESSIBILITY TOOLBAR -->
+          <div class="a11y-bar" role="group" aria-label="Accessibility options">
+            <span class="a11y-label"><svg aria-hidden="true"><use href="#ic-textsize"/></svg></span>
+            <button id="a11y-text-dec" class="a11y-btn" type="button" title="Decrease text size" aria-label="Decrease text size">A&minus;</button>
+            <button id="a11y-text-inc" class="a11y-btn" type="button" title="Increase text size" aria-label="Increase text size">A+</button>
+            <button id="a11y-font" class="a11y-btn" type="button" title="Change font (default / easy-read / serif)" aria-label="Change font"><svg aria-hidden="true"><use href="#ic-font"/></svg></button>
+            <button id="a11y-spacing" class="a11y-btn" type="button" title="Change line spacing" aria-label="Change line spacing"><svg aria-hidden="true"><use href="#ic-spacing"/></svg></button>
+            <button id="a11y-contrast" class="a11y-btn" type="button" title="Toggle high contrast" aria-label="Toggle high contrast"><svg aria-hidden="true"><use href="#ic-contrast"/></svg></button>
+            <button id="a11y-reset" class="a11y-btn" type="button" title="Reset accessibility settings" aria-label="Reset accessibility settings"><svg aria-hidden="true"><use href="#ic-undo"/></svg></button>
+          </div>
+
+          <!-- Active Team Badge -->
+          <div id="active-team-container" class="team-chip hidden">
+            <span class="team-ico" aria-hidden="true"><svg><use href="#ic-user"/></svg></span>
+            <span id="active-team-name" class="font-extrabold text-slate-200">Engineer</span>
+            <button id="edit-team-btn" class="btn-ghost" title="Change Team Name" type="button" style="padding:0.2rem 0.4rem"><svg aria-hidden="true"><use href="#ic-edit"/></svg></button>
+          </div>
+
+          <button id="open-explainer-btn" class="btn-ghost" type="button">
+            <svg aria-hidden="true"><use href="#ic-info"/></svg> <span class="sm:inline">How the Arm Works</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- ================= MAIN VIEWPORT ================= -->
+    <main id="app-main-content">
+
+      <!-- ============================================================
+           1. HOME VIEW
+           ============================================================ -->
+      <section id="view-home" class="view-card">
+        <div class="home-grid">
+
+          <!-- LEFT -->
+          <div class="flex flex-col gap-6">
+
+            <div class="welcome-banner">
+              <h2>Design the arm. Launch the ball. Beat the trials.</h2>
+              <p class="lede">
+                Welcome to BioLaunch — your digital design laboratory. Experiment with lever lengths,
+                material strength, and muscle power. Test your design on screen, then build the ultimate
+                physical launching arm in the studio!
+              </p>
+
+              <!-- TEAM REGISTRATION -->
+              <div id="registration-container" class="reg-card">
+                <form id="team-registration-form">
+                  <h3 id="reg-form-title"><svg aria-hidden="true"><use href="#ic-zap"/></svg> Start your design session</h3>
+                  <div class="reg-row">
+                    <input type="text" id="team-name-input" placeholder="Enter team name (e.g. Bionic-1)" required class="flex-1" aria-labelledby="reg-form-title">
+                    <button type="submit" class="btn-primary">Register Team</button>
+                  </div>
+                  <span class="text-[10px] text-slate-400 block mt-2">Your team name is saved on this device and ranks you on the local leaderboard.</span>
+                </form>
+              </div>
+            </div>
+
+            <!-- MODE TILES -->
+            <div class="mode-tiles-container">
+              <button id="home-to-lab-btn" class="mode-tile tile-lab" type="button">
+                <span class="mode-tile-icon" aria-hidden="true"><svg><use href="#ic-microscope"/></svg></span>
+                <h3>Design &amp; Simulation Lab</h3>
+                <p>Experiment freely with no budget. Adjust lever length, swap cardboard, wood and PVC, change muscle power, and watch the load gauge before you launch.</p>
+                <span class="mode-tile-btn">Enter the Lab <svg aria-hidden="true"><use href="#ic-rocket"/></svg></span>
+              </button>
+
+              <button id="home-to-challenge-btn" class="mode-tile tile-challenge" type="button">
+                <span class="mode-tile-icon" aria-hidden="true"><svg><use href="#ic-trophy"/></svg></span>
+                <h3>Bionic Athletics Challenge</h3>
+                <p>Ready to compete? Take on the Stage 1–4 trials. Stay under the weight and credit budgets, answer anatomy gates to advance, and claim champion medals.</p>
+                <span class="mode-tile-btn">Take the Challenge <svg aria-hidden="true"><use href="#ic-target"/></svg></span>
+              </button>
+
+              <button id="home-to-sandbox-btn" class="mode-tile tile-sandbox" type="button">
+                <span class="mode-tile-icon" aria-hidden="true"><svg><use href="#ic-flask"/></svg></span>
+                <h3>3D Bionic Sandbox</h3>
+                <p>Go wild! Build a 3D bionic arm, test its range of motion, then bolt on lasers, scissors, a rocket fist and more. Pop balloons in the dexterity challenge.</p>
+                <span class="mode-tile-btn">Open the Sandbox <svg aria-hidden="true"><use href="#ic-sparkles"/></svg></span>
+              </button>
+            </div>
+
+          </div>
+
+          <!-- RIGHT -->
+          <div class="flex flex-col gap-6">
+
+            <div class="sidebar-panel">
+              <h3><span class="ico"><svg aria-hidden="true"><use href="#ic-zap"/></svg></span> Session Best</h3>
+              <p class="text-slate-400 text-xs mb-2">Furthest virtual launch recorded on this device.</p>
+              <div id="home-best-dist-text" class="text-xl font-black text-teal-400">No launches recorded yet</div>
+            </div>
+
+            <div class="sidebar-panel">
+              <h3><span class="ico"><svg aria-hidden="true"><use href="#ic-medal"/></svg></span> Team Badges</h3>
+              <p class="text-slate-400 text-xs leading-relaxed mb-3">Earn medals by passing anatomy knowledge gates and completing engineering challenges.</p>
+              <div id="home-badges-grid" class="badges-grid"></div>
+            </div>
+
+            <div class="sidebar-panel">
+              <h3><span class="ico"><svg aria-hidden="true"><use href="#ic-trophy"/></svg></span> Studio Leaderboard</h3>
+              <p class="text-slate-400 text-xs mb-3">Top tournament launches on this device.</p>
+              <div class="overflow-x-auto">
+                <table aria-label="Tournament Rankings">
+                  <thead>
+                    <tr><th>Rank</th><th>Team</th><th>Config</th><th class="text-right">Distance</th></tr>
+                  </thead>
+                  <tbody id="home-leaderboard-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="utility-box">
+              <span class="text-[10px] text-slate-500 block mb-1">Classroom rotation tool</span>
+              <button id="teacher-reset-btn" class="btn-ghost" type="button" style="margin:0 auto"><svg aria-hidden="true"><use href="#ic-eraser"/></svg> Clear Local Progress</button>
+            </div>
+
+          </div>
+        </div>
+      </section>
+
+
+      <!-- ============================================================
+           2. MODE A — DESIGN LAB
+           ============================================================ -->
+      <section id="view-lab" class="view-card hidden">
+        <div class="flex flex-col gap-3">
+
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-2">
+            <div>
+              <h2 class="view-title"><span class="title-ico"><svg aria-hidden="true"><use href="#ic-microscope"/></svg></span> Design &amp; Simulation Lab</h2>
+              <p class="view-subtitle">Free-play sandbox. Configure the arm, watch the load gauge, then simulate a launch.</p>
+            </div>
+            <div class="goal-box self-start md:self-auto" style="min-width:auto">
+              <span class="text-[10px] text-slate-400 font-bold uppercase tracking-wide block">Session Best</span>
+              <span id="lab-best-dist-text" class="text-lg font-black text-teal-400">0.00 m</span>
+            </div>
+          </div>
+
+          <div class="studio-grid">
+
+            <!-- LEFT: arena -->
+            <div class="flex flex-col gap-4">
+              <div class="arena-card">
+                <div class="arena-header">
+                  <span class="arena-title"><svg aria-hidden="true"><use href="#ic-monitor"/></svg> Trajectory Simulator</span>
+                  <span class="arena-status"><span class="status-dot"></span> Simulator online</span>
+                </div>
+
+                <div id="lab-canvas" class="canvas-container">
+                  <svg viewBox="0 0 800 360" preserveAspectRatio="xMidYMid meet" aria-label="Visual representation of the bionic launching arm">
+                    <rect width="100%" height="100%" fill="url(#skyGrad)"/>
+                    <rect width="100%" height="100%" fill="url(#grid)"/>
+
+                    <!-- Ground / launch lane -->
+                    <rect x="0" y="305" width="800" height="55" fill="url(#groundGrad)"/>
+                    <line x1="0" y1="305" x2="800" y2="305" stroke="#9db4d6" stroke-width="2"/>
+
+                    <!-- Distance ticks -->
+                    <g opacity="0.6" font-family="sans-serif">
+                      <line x1="200" y1="305" x2="200" y2="316" stroke="#6b82a8" stroke-width="2"/>
+                      <text x="200" y="330" fill="#6b82a8" font-size="10" font-weight="700" text-anchor="middle">Stand</text>
+                      <line x1="340" y1="305" x2="340" y2="314" stroke="#8198bd" stroke-width="1"/>
+                      <text x="340" y="328" fill="#8198bd" font-size="9" text-anchor="middle">4m</text>
+                      <line x1="480" y1="305" x2="480" y2="314" stroke="#8198bd" stroke-width="1"/>
+                      <text x="480" y="328" fill="#8198bd" font-size="9" text-anchor="middle">8m</text>
+                      <line x1="620" y1="305" x2="620" y2="314" stroke="#8198bd" stroke-width="1"/>
+                      <text x="620" y="328" fill="#8198bd" font-size="9" text-anchor="middle">12m</text>
+                      <line x1="760" y1="305" x2="760" y2="314" stroke="#8198bd" stroke-width="1"/>
+                      <text x="760" y="328" fill="#8198bd" font-size="9" text-anchor="middle">16m</text>
+                    </g>
+
+                    <!-- Bench / stand -->
+                    <rect x="170" y="225" width="60" height="14" rx="3" fill="#cbd5e1"/>
+                    <rect x="183" y="239" width="10" height="66" fill="#94a3b8"/>
+                    <rect x="207" y="239" width="10" height="66" fill="#94a3b8"/>
+
+                    <!-- Trajectory trace -->
+                    <path id="lab-trace-path" d="" fill="none" stroke="var(--primary-teal)" stroke-width="2.5" stroke-dasharray="4,4" opacity="0.85"/>
+
+                    <!-- Base clamp (dynamic fill/size) -->
+                    <rect id="lab-svg-base" x="160" y="290" width="40" height="15" rx="3" fill="#64748b"/>
+
+                    <!-- Elastic actuator band (dynamic) -->
+                    <path id="lab-svg-elastic" d="M 185 270 Q 185 240, 200 220" fill="none" stroke="#a21caf" stroke-width="4" opacity="0"/>
+
+                    <!-- Rotating forearm assembly -->
+                    <g id="lab-svg-pivot-group" transform="translate(200, 220)">
+                      <g id="lab-svg-crack" opacity="0">
+                        <line x1="-5" y1="-10" x2="5" y2="10" stroke="#e11d48" stroke-width="3"/>
+                        <line x1="5" y1="-10" x2="-5" y2="10" stroke="#e11d48" stroke-width="3"/>
+                      </g>
+                      <g id="lab-svg-counterweight" opacity="0">
+                        <line x1="0" y1="0" x2="-35" y2="0" stroke="#94a3b8" stroke-width="4"/>
+                        <circle cx="-35" cy="0" r="14" fill="#f59e0b"/>
+                      </g>
+                      <!-- Forearm lever (dynamic length/colour/width) -->
+                      <line id="lab-svg-forearm" x1="0" y1="0" x2="160" y2="0" stroke="#e5c292" stroke-width="12" stroke-linecap="round"/>
+                      <!-- Gripper + ball at tip (group repositioned to tip) -->
+                      <g id="lab-svg-cup-ball-group" transform="translate(160, 0)">
+                        <path d="M -2 -12 Q 14 -12 14 0 Q 14 12 -2 12" fill="none" stroke="#475569" stroke-width="3.5" stroke-linecap="round"/>
+                        <circle id="lab-svg-inner-ball" cx="6" cy="0" r="8" fill="url(#ballGrad)"/>
+                      </g>
+                    </g>
+
+                    <!-- Pivot hub (static) -->
+                    <circle cx="200" cy="220" r="15" fill="#1e293b"/>
+                    <circle cx="200" cy="220" r="15" fill="none" stroke="#475569" stroke-width="3"/>
+                    <circle id="lab-svg-joint-dot" cx="200" cy="220" r="6" fill="#94a3b8"/>
+
+                    <!-- Flying ball (dynamic) -->
+                    <circle id="lab-svg-ball" cx="0" cy="0" r="8" fill="url(#ballGrad)" opacity="0"/>
+                  </svg>
+                </div>
+
+                <div class="floating-indicators">
+                  <div class="indicator-bubble">
+                    <span class="label">Total Rig Weight</span>
+                    <span id="lab-stat-weight" class="val">180 g</span>
+                  </div>
+                  <div class="indicator-bubble">
+                    <span class="label">Build Cost</span>
+                    <span id="lab-stat-cost" class="val">25 credits</span>
+                  </div>
+                </div>
+              </div>
+
+              <div id="lab-outcome-card" class="outcome-card hidden" role="alert">
+                <h3 id="lab-outcome-title" class="text-sm font-extrabold mb-1">Stable design</h3>
+                <p id="lab-outcome-text" class="text-xs">Adjust the controls and press Simulate Launch!</p>
+                <div id="lab-outcome-metrics" class="text-xs font-semibold mt-2 pt-2 border-t border-slate-800 text-slate-300"></div>
+              </div>
+            </div>
+
+            <!-- RIGHT: controls -->
+            <div class="control-card">
+
+              <!-- PROMINENT LAUNCH BLOCK (sticky, top of controls) -->
+              <div class="launch-block">
+                <button id="lab-launch-btn" class="btn-primary" type="button">
+                  <svg aria-hidden="true"><use href="#ic-rocket"/></svg> SIMULATE LAUNCH
+                </button>
+                <div class="launch-secondary">
+                  <button id="lab-save-btn" class="btn-soft" type="button"><svg aria-hidden="true"><use href="#ic-save"/></svg> Save Design</button>
+                  <button id="lab-reset-btn" class="btn-soft" type="button"><svg aria-hidden="true"><use href="#ic-refresh"/></svg> Reset</button>
+                </div>
+              </div>
+
+              <h3 class="section-title"><svg aria-hidden="true"><use href="#ic-gear"/></svg> Arm Configuration</h3>
+
+              <div class="input-group">
+                <label for="lab-material">Forearm Material</label>
+                <select id="lab-material">
+                  <option value="cardboard">Cardboard — light &amp; cheap, but weak (limit 38 N)</option>
+                  <option value="dowel" selected>Wooden Dowel — balanced all-rounder (limit 85 N)</option>
+                  <option value="pvc">PVC Pipe — very strong, but heavy (limit 180 N)</option>
+                </select>
+              </div>
+
+              <div class="slider-container">
+                <div class="slider-header">
+                  <label for="lab-forearm-length" id="lab-len-lbl">Forearm Length</label>
+                  <span id="lab-len-val" class="slider-value" aria-labelledby="lab-len-lbl">30 cm</span>
+                </div>
+                <input type="range" id="lab-forearm-length" min="15" max="50" value="30" aria-labelledby="lab-len-lbl">
+                <span class="slider-hint">A longer lever gives more tip speed, but adds weight and bending stress.</span>
+              </div>
+
+              <div class="input-group">
+                <label for="lab-pivot-pos">Pivot Placement</label>
+                <select id="lab-pivot-pos">
+                  <option value="short">Short leverage (less stress, −10% speed)</option>
+                  <option value="normal" selected>Balanced (normal stress &amp; speed)</option>
+                  <option value="long">Long leverage (more stress, +15% speed)</option>
+                </select>
+              </div>
+
+              <h3 class="section-title"><svg aria-hidden="true"><use href="#ic-muscle"/></svg> Muscle / Power System</h3>
+
+              <div class="input-group">
+                <label for="lab-actuator-type">Actuator (the “muscle”)</label>
+                <select id="lab-actuator-type">
+                  <option value="elastic" selected>Elastic Tension Bands — fast &amp; light</option>
+                  <option value="counterweight">Mechanical Counterweight — steady gravity pull</option>
+                </select>
+              </div>
+
+              <div class="slider-container">
+                <div class="slider-header">
+                  <label for="lab-actuator-level" id="lab-act-lvl-lbl">Actuator Power</label>
+                  <span id="lab-actuator-level-label" class="slider-value" aria-labelledby="lab-act-lvl-lbl">Power: 3</span>
+                </div>
+                <input type="range" id="lab-actuator-level" min="1" max="5" value="3" aria-labelledby="lab-act-lvl-lbl">
+                <span class="slider-hint">More power means more launch force — but it can snap weak materials.</span>
+              </div>
+
+              <div class="slider-container">
+                <div class="slider-header">
+                  <label for="lab-release-angle" id="lab-ang-lbl">Release Angle</label>
+                  <span id="lab-angle-val" class="slider-value" aria-labelledby="lab-ang-lbl">45°</span>
+                </div>
+                <input type="range" id="lab-release-angle" min="10" max="85" value="45" aria-labelledby="lab-ang-lbl">
+                <span class="slider-hint">The best angle for distance is close to 45°.</span>
+              </div>
+
+              <h3 class="section-title"><svg aria-hidden="true"><use href="#ic-frame"/></svg> Frame &amp; Support</h3>
+
+              <div class="input-group">
+                <label for="lab-joint-type">Joint / Hub</label>
+                <select id="lab-joint-type">
+                  <option value="standard" selected>Standard Pin Joint (normal friction)</option>
+                  <option value="bearing">Ball-Bearing Hinge (low friction, +15% speed)</option>
+                </select>
+              </div>
+
+              <div class="input-group">
+                <label for="lab-base-type">Anchor / Base</label>
+                <select id="lab-base-type">
+                  <option value="clamp" selected>Desktop Clamp (light, 120 g)</option>
+                  <option value="heavy">Heavy Steel Anchor (steady, 350 g)</option>
+                </select>
+              </div>
+
+              <div class="mt-1">
+                <div class="flex justify-between text-[10px] text-slate-400 font-bold">
+                  <span>Forearm bending-stress forecast</span>
+                </div>
+                <div class="stress-bar-wrapper">
+                  <div id="lab-stress-fill" class="bg-emerald-500" style="width:30%"></div>
+                </div>
+                <span id="lab-stress-text" class="slider-hint text-emerald-400">Structure stable</span>
+              </div>
+
+            </div>
+          </div>
+
+          <!-- Saved designs -->
+          <div class="sidebar-panel mt-4">
+            <h3><span class="ico"><svg aria-hidden="true"><use href="#ic-ruler"/></svg></span> Saved Design Blueprints</h3>
+            <p class="text-slate-400 text-xs mb-3">Review and reload your saved configs, or print them as a build sheet for your real classroom arm.</p>
+            <div id="lab-saved-list"></div>
+          </div>
+
+        </div>
+      </section>
+
+
+      <!-- ============================================================
+           3. MODE B — ENGINEERING CHALLENGE
+           ============================================================ -->
+      <section id="view-challenge" class="view-card hidden">
+        <div class="flex flex-col gap-3">
+
+          <nav class="stages-tabs-row" aria-label="Challenge Stages">
+            <button id="ch-lvl-tab-1" class="stage-tab active-tab" type="button">
+              <span>Warm-up</span><span class="stage-sub">Stage 1</span>
+            </button>
+            <button id="ch-lvl-tab-2" class="stage-tab locked" type="button">
+              <span>Precision Target</span><span class="stage-sub"><span class="lock-icon"><svg aria-hidden="true"><use href="#ic-lock"/></svg></span> Stage 2</span>
+            </button>
+            <button id="ch-lvl-tab-3" class="stage-tab locked" type="button">
+              <span>Lightweight Design</span><span class="stage-sub"><span class="lock-icon"><svg aria-hidden="true"><use href="#ic-lock"/></svg></span> Stage 3</span>
+            </button>
+            <button id="ch-lvl-tab-4" class="stage-tab locked" type="button">
+              <span>Bionic Tournament</span><span class="stage-sub"><span class="lock-icon"><svg aria-hidden="true"><use href="#ic-lock"/></svg></span> Stage 4</span>
+            </button>
+          </nav>
+
+          <div class="welcome-banner flex flex-col md:flex-row md:items-center justify-between gap-4" style="padding:1.25rem">
+            <div class="flex-1">
+              <h2 id="ch-lvl-title" class="text-lg font-black text-teal-400 mb-1">Stage 1: Warm-Up Trials</h2>
+              <p id="ch-lvl-desc" class="text-xs text-slate-300 max-w-2xl leading-relaxed">
+                Launch the ping-pong ball beyond 2.0 m to test your controls. Keep the bending stress low so the arm doesn’t snap!
+              </p>
+            </div>
+            <div id="ch-lvl-goal-box" class="goal-box"></div>
+          </div>
+
+          <div class="studio-grid">
+
+            <!-- LEFT: arena -->
+            <div class="flex flex-col gap-4">
+              <div class="arena-card">
+                <div class="arena-header">
+                  <span class="arena-title"><svg aria-hidden="true"><use href="#ic-monitor"/></svg> Challenge Trial Arena</span>
+                  <span class="arena-status"><span class="status-dot"></span> Active trial</span>
+                </div>
+
+                <div id="ch-canvas" class="canvas-container">
+                  <svg viewBox="0 0 800 360" preserveAspectRatio="xMidYMid meet" aria-label="Visual representation of the challenge launching arm">
+                    <rect width="100%" height="100%" fill="url(#skyGrad)"/>
+                    <rect width="100%" height="100%" fill="url(#grid)"/>
+
+                    <rect x="0" y="305" width="800" height="55" fill="url(#groundGrad)"/>
+                    <line x1="0" y1="305" x2="800" y2="305" stroke="#9db4d6" stroke-width="2"/>
+
+                    <g opacity="0.6" font-family="sans-serif">
+                      <line x1="200" y1="305" x2="200" y2="316" stroke="#6b82a8" stroke-width="2"/>
+                      <text x="200" y="330" fill="#6b82a8" font-size="10" font-weight="700" text-anchor="middle">Stand</text>
+                      <line x1="340" y1="305" x2="340" y2="314" stroke="#8198bd" stroke-width="1"/>
+                      <text x="340" y="328" fill="#8198bd" font-size="9" text-anchor="middle">4m</text>
+                      <line x1="480" y1="305" x2="480" y2="314" stroke="#8198bd" stroke-width="1"/>
+                      <text x="480" y="328" fill="#8198bd" font-size="9" text-anchor="middle">8m</text>
+                      <line x1="620" y1="305" x2="620" y2="314" stroke="#8198bd" stroke-width="1"/>
+                      <text x="620" y="328" fill="#8198bd" font-size="9" text-anchor="middle">12m</text>
+                      <line x1="760" y1="305" x2="760" y2="314" stroke="#8198bd" stroke-width="1"/>
+                      <text x="760" y="328" fill="#8198bd" font-size="9" text-anchor="middle">16m</text>
+                    </g>
+
+                    <!-- Target zone (dynamic) -->
+                    <rect id="ch-svg-target" x="480" y="300" width="70" height="6" rx="3" fill="#10b981" opacity="0"/>
+                    <text id="ch-svg-target-label" x="515" y="294" fill="#059669" font-size="10" font-weight="900" text-anchor="middle" font-family="sans-serif"></text>
+
+                    <path id="ch-trace-path" d="" fill="none" stroke="var(--primary-teal)" stroke-width="2.5" stroke-dasharray="4,4" opacity="0.85"/>
+
+                    <rect x="170" y="225" width="60" height="14" rx="3" fill="#cbd5e1"/>
+                    <rect x="183" y="239" width="10" height="66" fill="#94a3b8"/>
+                    <rect x="207" y="239" width="10" height="66" fill="#94a3b8"/>
+
+                    <rect id="ch-svg-base" x="160" y="290" width="40" height="15" rx="3" fill="#64748b"/>
+                    <path id="ch-svg-elastic" d="M 185 270 Q 185 240, 200 220" fill="none" stroke="#a21caf" stroke-width="4" opacity="0"/>
+
+                    <g id="ch-svg-pivot-group" transform="translate(200, 220)">
+                      <g id="ch-svg-crack" opacity="0">
+                        <line x1="-5" y1="-10" x2="5" y2="10" stroke="#e11d48" stroke-width="3"/>
+                        <line x1="5" y1="-10" x2="-5" y2="10" stroke="#e11d48" stroke-width="3"/>
+                      </g>
+                      <g id="ch-svg-counterweight" opacity="0">
+                        <line x1="0" y1="0" x2="-35" y2="0" stroke="#94a3b8" stroke-width="4"/>
+                        <circle cx="-35" cy="0" r="14" fill="#f59e0b"/>
+                      </g>
+                      <line id="ch-svg-forearm" x1="0" y1="0" x2="160" y2="0" stroke="#e5c292" stroke-width="12" stroke-linecap="round"/>
+                      <g id="ch-svg-cup-ball-group" transform="translate(160, 0)">
+                        <path d="M -2 -12 Q 14 -12 14 0 Q 14 12 -2 12" fill="none" stroke="#475569" stroke-width="3.5" stroke-linecap="round"/>
+                        <circle id="ch-svg-inner-ball" cx="6" cy="0" r="8" fill="url(#ballGrad)"/>
+                      </g>
+                    </g>
+
+                    <circle cx="200" cy="220" r="15" fill="#1e293b"/>
+                    <circle cx="200" cy="220" r="15" fill="none" stroke="#475569" stroke-width="3"/>
+                    <circle id="ch-svg-joint-dot" cx="200" cy="220" r="6" fill="#94a3b8"/>
+
+                    <circle id="ch-svg-ball" cx="0" cy="0" r="8" fill="url(#ballGrad)" opacity="0"/>
+                  </svg>
+                </div>
+
+                <div class="floating-indicators">
+                  <div class="indicator-bubble">
+                    <span class="label">Credits Spent</span>
+                    <span id="ch-stat-cost" class="val">25 / 100</span>
+                    <span id="ch-budget-warning" class="hidden text-[10px] text-rose-500 font-extrabold block">Over budget!</span>
+                  </div>
+                  <div class="indicator-bubble">
+                    <span class="label">Rig Weight</span>
+                    <span id="ch-stat-weight" class="val">180 / 300 g</span>
+                    <span id="ch-weight-warning" class="hidden text-[10px] text-rose-500 font-extrabold block">Over weight limit!</span>
+                  </div>
+                </div>
+              </div>
+
+              <div id="ch-outcome-card" class="outcome-card hidden" role="alert">
+                <h3 id="ch-outcome-title" class="text-sm font-extrabold mb-1">Goal achieved!</h3>
+                <p id="ch-outcome-text" class="text-xs">Challenge criteria satisfied.</p>
+                <div id="ch-outcome-action" class="mt-3"></div>
+              </div>
+            </div>
+
+            <!-- RIGHT: controls -->
+            <div class="control-card">
+
+              <div class="launch-block">
+                <button id="ch-launch-btn" class="btn-primary" type="button">
+                  <svg aria-hidden="true"><use href="#ic-rocket"/></svg> LAUNCH TRIAL
+                </button>
+                <div class="launch-secondary">
+                  <button id="ch-reset-btn" class="btn-soft" type="button" style="grid-column:1 / -1"><svg aria-hidden="true"><use href="#ic-refresh"/></svg> Reset Parameters</button>
+                </div>
+              </div>
+
+              <h3 class="section-title"><svg aria-hidden="true"><use href="#ic-gear"/></svg> Bionic Specifications</h3>
+
+              <div class="input-group">
+                <label for="ch-material">Forearm Material</label>
+                <select id="ch-material">
+                  <option value="cardboard">Cardboard — 5 cr · light · weak (38 N)</option>
+                  <option value="dowel" selected>Wooden Dowel — 15 cr · balanced (85 N)</option>
+                  <option value="pvc">PVC Pipe — 30 cr · strong · heavy (180 N)</option>
+                </select>
+              </div>
+
+              <div class="slider-container">
+                <div class="slider-header">
+                  <label for="ch-forearm-length" id="ch-len-lbl">Forearm Length</label>
+                  <span id="ch-len-val" class="slider-value" aria-labelledby="ch-len-lbl">30 cm</span>
+                </div>
+                <input type="range" id="ch-forearm-length" min="15" max="50" value="30" aria-labelledby="ch-len-lbl">
+              </div>
+
+              <div class="input-group">
+                <label for="ch-pivot-pos">Pivot Placement</label>
+                <select id="ch-pivot-pos">
+                  <option value="short">Short leverage (less stress, −10% speed)</option>
+                  <option value="normal" selected>Balanced (normal stress &amp; speed)</option>
+                  <option value="long">Long leverage (more stress, +15% speed)</option>
+                </select>
+              </div>
+
+              <h3 class="section-title"><svg aria-hidden="true"><use href="#ic-muscle"/></svg> Muscle / Power System</h3>
+
+              <div class="input-group">
+                <label for="ch-actuator-type">Actuator (the “muscle”)</label>
+                <select id="ch-actuator-type">
+                  <option value="elastic" selected>Elastic Tension Bands — fast &amp; light</option>
+                  <option value="counterweight">Mechanical Counterweight — steady gravity pull</option>
+                </select>
+              </div>
+
+              <div class="slider-container">
+                <div class="slider-header">
+                  <label for="ch-actuator-level" id="ch-act-lvl-lbl">Actuator Power</label>
+                  <span id="ch-actuator-level-label" class="slider-value" aria-labelledby="ch-act-lvl-lbl">Power: 3</span>
+                </div>
+                <input type="range" id="ch-actuator-level" min="1" max="5" value="3" aria-labelledby="ch-act-lvl-lbl">
+              </div>
+
+              <div class="slider-container">
+                <div class="slider-header">
+                  <label for="ch-release-angle" id="ch-ang-lbl">Release Angle</label>
+                  <span id="ch-angle-val" class="slider-value" aria-labelledby="ch-ang-lbl">45°</span>
+                </div>
+                <input type="range" id="ch-release-angle" min="10" max="85" value="45" aria-labelledby="ch-ang-lbl">
+              </div>
+
+              <h3 class="section-title"><svg aria-hidden="true"><use href="#ic-frame"/></svg> Frame &amp; Support</h3>
+
+              <div class="input-group">
+                <label for="ch-joint-type">Joint / Hub</label>
+                <select id="ch-joint-type">
+                  <option value="standard" selected>Standard Pin Joint — 5 cr</option>
+                  <option value="bearing">Ball-Bearing Hinge — 15 cr (+15% speed)</option>
+                </select>
+              </div>
+
+              <div class="input-group">
+                <label for="ch-base-type">Anchor / Base</label>
+                <select id="ch-base-type">
+                  <option value="clamp" selected>Table-Edge Clamp — 5 cr · 120 g</option>
+                  <option value="heavy">Steel Anchor Plate — 15 cr · 350 g</option>
+                </select>
+              </div>
+
+              <div class="mt-1">
+                <div class="flex justify-between text-[10px] text-slate-400 font-bold">
+                  <span>Mechanical stress forecast</span>
+                </div>
+                <div class="stress-bar-wrapper">
+                  <div id="ch-stress-fill" class="bg-emerald-500" style="width:30%"></div>
+                </div>
+                <span id="ch-stress-text" class="slider-hint text-emerald-400">Structure stable</span>
+              </div>
+
+            </div>
+          </div>
+
+          <!-- Bottom: leaderboard + badges -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+            <div class="sidebar-panel">
+              <h3><span class="ico"><svg aria-hidden="true"><use href="#ic-trophy"/></svg></span> Tournament Leaderboard</h3>
+              <div class="overflow-x-auto mt-2">
+                <table>
+                  <thead>
+                    <tr><th>Rank</th><th>Team</th><th>Config</th><th class="text-right">Distance</th></tr>
+                  </thead>
+                  <tbody id="leaderboard-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+            <div class="sidebar-panel">
+              <h3><span class="ico"><svg aria-hidden="true"><use href="#ic-medal"/></svg></span> Team Badges</h3>
+              <p class="text-slate-400 text-xs mb-3">Your unlocked awards in the challenge trials.</p>
+              <div id="ch-badges-grid" class="badges-grid"></div>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- ============================================================
+           4. MODE C — 3D BIONIC SANDBOX
+           ============================================================ -->
+      <section id="view-sandbox" class="view-card hidden">
+        <div class="flex flex-col gap-3">
+
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-2">
+            <div>
+              <h2 class="view-title"><span class="title-ico"><svg aria-hidden="true"><use href="#ic-flask"/></svg></span> 3D Bionic Sandbox</h2>
+              <p class="view-subtitle">Build a wacky bionic arm in 3D. Drag to orbit, test the range of motion, then bolt on a tool and hit Activate!</p>
+            </div>
+            <div class="goal-box self-start md:self-auto" style="min-width:auto">
+              <span class="text-[10px] text-slate-400 font-bold uppercase tracking-wide block">Balloon-Pop Best</span>
+              <span id="sb-game-best" class="text-lg font-black text-teal-400">0</span>
+            </div>
+          </div>
+
+          <div class="studio-grid">
+
+            <!-- LEFT: 3D viewport -->
+            <div class="flex flex-col gap-4">
+              <div class="arena-card">
+                <div class="arena-header">
+                  <span class="arena-title"><svg aria-hidden="true"><use href="#ic-monitor"/></svg> 3D Workshop</span>
+                  <span class="arena-status"><span class="status-dot"></span> Drag to orbit · scroll to zoom</span>
+                </div>
+                <div id="sb-canvas" class="sb-canvas"></div>
+                <div class="floating-indicators">
+                  <div class="indicator-bubble">
+                    <span class="label">Reach</span>
+                    <span id="sb-reach-readout" class="val">0.0 u</span>
+                  </div>
+                  <div class="indicator-bubble">
+                    <span class="label">Flexibility</span>
+                    <span id="sb-flex-readout" class="val">0%</span>
+                  </div>
+                  <div class="indicator-bubble">
+                    <span class="label">Balloons Popped</span>
+                    <span id="sb-game-score" class="val">0</span>
+                  </div>
+                  <div class="indicator-bubble">
+                    <span class="label">Time Left</span>
+                    <span id="sb-game-time" class="val">—</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="sidebar-panel">
+                <h3><span class="ico"><svg aria-hidden="true"><use href="#ic-target"/></svg></span> Dexterity Challenge</h3>
+                <p class="text-slate-400 text-xs mb-3">Pop as many floating balloons as you can in 30 seconds by reaching them with your hand (or a laser / magnet). Tests your reach and control!</p>
+                <div class="flex items-center gap-3">
+                  <button id="sb-game-start" class="btn-primary" type="button"><svg aria-hidden="true"><use href="#ic-target"/></svg> Start Reach Challenge</button>
+                  <span id="sb-game-note" class="text-xs text-slate-400 italic"></span>
+                </div>
+              </div>
+            </div>
+
+            <!-- RIGHT: controls -->
+            <div class="control-card">
+
+              <div class="launch-block">
+                <button id="sb-activate" class="btn-primary" type="button"><svg aria-hidden="true"><use href="#ic-zap"/></svg> ACTIVATE TOOL</button>
+                <div class="launch-secondary">
+                  <button id="sb-snapshot" class="btn-soft" type="button"><svg aria-hidden="true"><use href="#ic-camera"/></svg> Snapshot</button>
+                  <button id="sb-reset-view" class="btn-soft" type="button"><svg aria-hidden="true"><use href="#ic-refresh"/></svg> Reset View</button>
+                </div>
+              </div>
+
+              <h3 class="section-title"><svg aria-hidden="true"><use href="#ic-sparkles"/></svg> Wacky Attachment</h3>
+              <div class="input-group">
+                <label for="sb-attachment">Hand tool (then press Activate)</label>
+                <select id="sb-attachment">
+                  <option value="laser" selected>Laser Blaster — zap a balloon in your sights</option>
+                  <option value="scissors">Scissor-Hands — snip snip</option>
+                  <option value="claw">Mega Claw — grab and grip</option>
+                  <option value="boxing">Rocket Boxing Fist — punch forward</option>
+                  <option value="magnet">Magnet — pull balloons in</option>
+                  <option value="propeller">Propeller — spin like a helicopter</option>
+                  <option value="confetti">Confetti Cannon — party time</option>
+                  <option value="none">Plain Hand</option>
+                </select>
+              </div>
+
+              <h3 class="section-title"><svg aria-hidden="true"><use href="#ic-gear"/></svg> Range of Motion</h3>
+
+              <div class="slider-container">
+                <div class="slider-header"><label for="sb-yaw" id="sb-yaw-lbl">Shoulder Swivel</label><span id="sb-yaw-val" class="slider-value">0°</span></div>
+                <input type="range" id="sb-yaw" min="-90" max="90" value="0" aria-labelledby="sb-yaw-lbl">
+              </div>
+              <div class="slider-container">
+                <div class="slider-header"><label for="sb-lift" id="sb-lift-lbl">Shoulder Lift</label><span id="sb-lift-val" class="slider-value">35°</span></div>
+                <input type="range" id="sb-lift" min="-30" max="120" value="35" aria-labelledby="sb-lift-lbl">
+              </div>
+              <div class="slider-container">
+                <div class="slider-header"><label for="sb-elbow" id="sb-elbow-lbl">Elbow Bend</label><span id="sb-elbow-val" class="slider-value">40°</span></div>
+                <input type="range" id="sb-elbow" min="0" max="150" value="40" aria-labelledby="sb-elbow-lbl">
+              </div>
+              <div class="slider-container">
+                <div class="slider-header"><label for="sb-roll" id="sb-roll-lbl">Wrist Twist</label><span id="sb-roll-val" class="slider-value">0°</span></div>
+                <input type="range" id="sb-roll" min="-180" max="180" value="0" aria-labelledby="sb-roll-lbl">
+              </div>
+              <div class="slider-container">
+                <div class="slider-header"><label for="sb-tilt" id="sb-tilt-lbl">Wrist Tilt</label><span id="sb-tilt-val" class="slider-value">0°</span></div>
+                <input type="range" id="sb-tilt" min="-90" max="90" value="0" aria-labelledby="sb-tilt-lbl">
+              </div>
+              <div class="slider-container">
+                <div class="slider-header"><label for="sb-reach" id="sb-reach-lbl">Telescoping Reach</label><span id="sb-reach-val" class="slider-value">1.8</span></div>
+                <input type="range" id="sb-reach" min="1" max="4" step="0.1" value="1.8" aria-labelledby="sb-reach-lbl">
+                <span class="slider-hint">Extend the forearm to silly lengths.</span>
+              </div>
+              <div class="slider-container">
+                <div class="slider-header"><label for="sb-claw" id="sb-claw-lbl">Grip / Fingers</label><span id="sb-claw-val" class="slider-value">40%</span></div>
+                <input type="range" id="sb-claw" min="0" max="1" step="0.05" value="0.4" aria-labelledby="sb-claw-lbl">
+              </div>
+
+              <div class="sb-btn-row">
+                <button id="sb-pose-wave" class="btn-soft" type="button">Wave</button>
+                <button id="sb-pose-flex" class="btn-soft" type="button">Flex</button>
+                <button id="sb-pose-point" class="btn-soft" type="button">Point</button>
+                <button id="sb-reset-arm" class="btn-soft" type="button">Reset Arm</button>
+              </div>
+
+              <h3 class="section-title"><svg aria-hidden="true"><use href="#ic-frame"/></svg> Customise &amp; Fun</h3>
+              <div class="input-group">
+                <label for="sb-finish">Finish</label>
+                <select id="sb-finish">
+                  <option value="standard" selected>Standard</option>
+                  <option value="chrome">Chrome</option>
+                  <option value="gold">Gold</option>
+                  <option value="neon">Neon Glow</option>
+                  <option value="candy">Candy Gloss</option>
+                </select>
+              </div>
+              <div class="input-group sb-color-row">
+                <label for="sb-color">Limb colour</label>
+                <input type="color" id="sb-color" value="#2e8b57">
+              </div>
+              <div class="sb-btn-row">
+                <button id="sb-disco" class="btn-soft" type="button"><svg aria-hidden="true"><use href="#ic-sparkles"/></svg> Disco</button>
+                <button id="sb-turntable" class="btn-soft" type="button"><svg aria-hidden="true"><use href="#ic-refresh"/></svg> Turntable</button>
+                <button id="sb-eyes" class="btn-soft" type="button">Googly Eyes</button>
+              </div>
+
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+
+  <!-- ====================================================================
+       MODALS
+       ==================================================================== -->
+
+  <!-- A. HOW THE ARM WORKS -->
+  <div id="explainer-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="explainer-title">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 id="explainer-title"><svg aria-hidden="true"><use href="#ic-brain"/></svg> How the Bionic Arm Works</h2>
+        <button id="close-explainer-btn" class="modal-close-btn" aria-label="Close" type="button">&times;</button>
+      </div>
+      <div class="modal-body text-sm flex flex-col gap-4 max-h-[70vh] overflow-y-auto leading-relaxed">
+
+        <div>
+          <h4 class="font-bold mb-1"><svg aria-hidden="true"><use href="#ic-bone"/></svg> Biology: Skeleton &amp; Muscles</h4>
+          <p>An artificial arm copies the biology of a real arm. Muscles work like <strong>actuators</strong> (power engines) that pull on <strong>tendons</strong> (flexible cables) connected to <strong>bones</strong> (rigid levers) which pivot around a <strong>joint</strong> (the hinge).</p>
+          <ul class="list-disc pl-4 mt-1 flex flex-col gap-0.5">
+            <li><strong>Elbow joint:</strong> the pivot (fulcrum) of rotation.</li>
+            <li><strong>Tendons:</strong> connect muscle to bone — high-tension pull cables.</li>
+            <li><strong>Ligaments:</strong> connect bone to bone to keep the joint stable.</li>
+            <li><strong>Muscle pairs:</strong> muscles can only pull, not push. Bending and straightening needs a pair — the biceps bends the elbow, the triceps straightens it.</li>
+          </ul>
+        </div>
+
+        <div class="pt-3 border-t border-slate-800">
+          <h4 class="font-bold mb-1"><svg aria-hidden="true"><use href="#ic-arm"/></svg> The Lever System</h4>
+          <p>Your forearm is a <strong>third-class lever</strong>: the muscle force is applied between the elbow (fulcrum) and the hand (load).</p>
+          <ul class="list-disc pl-4 mt-1 flex flex-col gap-0.5">
+            <li>A <strong>longer lever</strong> swings through a bigger circle, giving the ball higher tip speed and more distance.</li>
+            <li>But a longer arm has <strong>more inertia</strong> and a <strong>bigger bending force</strong>, so weak materials like cardboard snap more easily.</li>
+          </ul>
+        </div>
+
+        <div class="pt-3 border-t border-slate-800">
+          <h4 class="font-bold mb-1"><svg aria-hidden="true"><use href="#ic-frame"/></svg> Material Science</h4>
+          <ul class="list-disc pl-4 mt-1 flex flex-col gap-0.5">
+            <li><strong>Cardboard:</strong> very light and cheap, but weak — snaps under high tension.</li>
+            <li><strong>Wooden dowel:</strong> balanced weight and strength — a good default.</li>
+            <li><strong>PVC pipe:</strong> heavy and expensive, but almost unbreakable.</li>
+          </ul>
+        </div>
+
+        <p class="text-[10px] text-teal-400 text-center italic mt-2">“How can we harness technology to improve health and quality of life?” • Year 6 STEM Enrichment</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- B. QUIZ GATE -->
+  <div id="quiz-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="quiz-modal-title">
+    <div class="modal-content border-2 border-indigo-500">
+      <div class="modal-header">
+        <h2 id="quiz-modal-title"><svg aria-hidden="true"><use href="#ic-key"/></svg> Knowledge Gate</h2>
+      </div>
+      <div class="modal-body text-sm flex flex-col gap-4">
+        <p class="text-slate-400 font-bold uppercase tracking-wider text-[10px]">Answer correctly to unlock the next challenge stage!</p>
+        <h3 id="quiz-question-text" class="text-sm font-bold mt-1"></h3>
+        <div id="quiz-options-container" class="flex flex-col gap-2 mt-2"></div>
+        <div id="quiz-feedback-box" class="hidden">
+          <h4 id="quiz-feedback-title" class="font-extrabold">Correct!</h4>
+          <p id="quiz-feedback-text" class="mt-1 text-slate-300"></p>
+        </div>
+        <div class="flex justify-end gap-2 mt-4">
+          <button id="quiz-submit-btn" class="btn-primary" type="button">Submit Answer</button>
+          <button id="quiz-advance-btn" class="btn-primary hidden" type="button">Unlock Stage →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- C. CHAMPION BLUEPRINT -->
+  <div id="champion-summary-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="champ-title">
+    <div class="modal-content border-2 border-teal-400 max-w-xl">
+      <div class="modal-header">
+        <h2 id="champ-title"><svg aria-hidden="true"><use href="#ic-ruler"/></svg> Champion Blueprint</h2>
+        <button id="close-champ-btn" class="modal-close-btn" aria-label="Close" type="button">&times;</button>
+      </div>
+      <div class="modal-body text-sm flex flex-col gap-4">
+        <p class="leading-relaxed">Congratulations, engineer! Your virtual arm met every constraint and is tournament-grade.</p>
+        <p class="font-extrabold">Copy these specifications into your Student Booklet to guide your real physical build.</p>
+        <div id="champion-specs"></div>
+        <div class="flex justify-end mt-4">
+          <button class="btn-primary" onclick="window.print()"><svg aria-hidden="true"><use href="#ic-print"/></svg> Print Build Sheet</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOASTS -->
+  <div id="badge-toast-container" class="badge-toast-container" aria-live="polite"></div>
+
+  <!-- SCRIPTS -->
+  <script src="./js/vendor/three.min.js"></script>
+  <script src="./js/storage.js"></script>
+  <script src="./js/parts.js"></script>
+  <script src="./js/physics.js"></script>
+  <script src="./js/quiz.js"></script>
+  <script src="./js/accessibility.js"></script>
+  <script src="./js/designLab.js"></script>
+  <script src="./js/challenge.js"></script>
+  <script src="./js/sandbox3d.js"></script>
+  <script src="./js/app.js"></script>
+
+</body>
+</html>

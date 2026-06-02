@@ -1,0 +1,14 @@
+# OS
+.DS_Store
+*.swp
+
+# Editor / preview config
+.claude/
+
+# Dependencies / build artifacts (none committed)
+node_modules/
+
+# Teaching materials — not part of the deployed website
+Prosthetic Limb/
+Antigravity Build Prompt - BioLaunch.md
+BioLaunch - Website Explainer.pptx
